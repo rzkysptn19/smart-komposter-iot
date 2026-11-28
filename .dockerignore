@@ -1,0 +1,14 @@
+.git
+.gitignore
+.vscode
+.env
+.env.example
+*.md
+*.docx
+*.sql
+Database/
+docs/
+ESP32/
+deploy/
+Dockerfile
+docker-compose.yml

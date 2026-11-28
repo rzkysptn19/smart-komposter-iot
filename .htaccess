@@ -1,0 +1,34 @@
+# ============================================================
+# Smart Komposter Web: Proteksi Akses Berkas & Direktori Sensitif
+# ============================================================
+
+# Cegah directory listing
+Options -Indexes
+
+# Blokir akses ke file konfigurasi, database, skrip, dan dokumentasi
+<FilesMatch "\.(sql|env|example|md|docx|ino|log|ini|sh|yml|yaml|json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Izinkan manifest.json untuk kebutuhan PWA
+<Files "manifest.json">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</Files>
+
+# Blokir akses langsung ke folder sensitif
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(Database|docs|ESP32|deploy|\.git|\.vscode)/ - [F,L]
+</IfModule>

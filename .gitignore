@@ -1,0 +1,44 @@
+# Smart Komposter Web — .gitignore
+
+# ── Konfigurasi lokal (mengandung credentials) ────────────────────────────────
+# Gunakan .env.example sebagai template, jangan commit file asli
+*.env
+.env.local
+
+# ── Error log PHP / Apache ───────────────────────────────────────────────────
+error_log
+*.log
+/logs/
+
+# ── File backup dan duplikat sementara ───────────────────────────────────────
+*\ -\ Salin.*
+* - Salin.*
+*.bak
+*.swp
+*.tmp
+~$*
+
+# ── Cache dan file sementara sistem ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE dan editor ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+nbproject/
+
+# ── Dependensi (tidak ada untuk proyek ini, tapi untuk antisipasi) ────────────
+vendor/
+node_modules/
+
+# ── Database dump besar (hanya schema di Database/ yang di-commit) ────────────
+*.sql.gz
+*_full_dump.sql
+*_backup.sql
+
+# ── Upload pengguna jika ada di masa depan ───────────────────────────────────
+uploads/
+

@@ -1,0 +1,69 @@
+# ============================================================
+# docker-compose.yml: Smart Komposter Multi-Container Stack
+# Web Dashboard (PHP 8.2) + MariaDB 10.11 Database
+# ============================================================
+
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartkomposter-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-smartkomposter}
+      - DB_USER=${DB_USER:-smartuser}
+      # CATATAN KEAMANAN: Jangan gunakan default password di lingkungan publik/produksi.
+      # Selalu definisikan DB_PASS & DB_ROOT_PASS unik di file .env.
+      - DB_PASS=${DB_PASS:-smartpassword123}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      - SMART_COMPOSTER_DEVICE_TOKEN=${SMART_COMPOSTER_DEVICE_TOKEN:-}
+      - MATURITY_EARLY_CHECK_DAYS=${MATURITY_EARLY_CHECK_DAYS:-21}
+      - MATURITY_READY_MIN_DAYS=${MATURITY_READY_MIN_DAYS:-21}
+      - MATURITY_RECHECK_INTERVAL_DAYS=${MATURITY_RECHECK_INTERVAL_DAYS:-3}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - smartkomposter-net
+
+  db:
+    image: mariadb:10.11
+    container_name: smartkomposter-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASS:-rootsecret123}
+      - MYSQL_DATABASE=${DB_NAME:-smartkomposter}
+      - MYSQL_USER=${DB_USER:-smartuser}
+      - MYSQL_PASSWORD=${DB_PASS:-smartpassword123}
+      - TZ=Asia/Makassar
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./Database/smartkomposter.sql:/docker-entrypoint-initdb.d/01_smartkomposter.sql:ro
+    # Keamanan: bind hanya ke 127.0.0.1 untuk mencegah ekspos port database ke internet publik
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - smartkomposter-net
+
+volumes:
+  db_data:
+    name: smartkomposter_db_data
+
+networks:
+  smartkomposter-net:
+    name: smartkomposter_network
+    driver: bridge
